@@ -12,21 +12,21 @@
   --hl: #abf7a8; 
 }
 
-.yaml-doc-container {
+.dyy-container {
   font-family: 'Monaco', 'Courier New', monospace;
   max-width: 1400px;
   line-height: 1em;
-  background: var(--bg);
   font-size: 0.9rem;
 }
 
-.yaml-doc-container > .line:first-child > .yaml-section {
+.dyy-container > .line:first-child > .yaml-section {
   padding-top: 0.5rem;
   border-top-left-radius: 5px;
   border-top-right-radius: 5px;
+  border-color: white;
 }
 
-.yaml-doc-container > .line:first-child > .doc-panel {
+.dyy-container > .line:first-child > .doc-panel {
   padding-top: 0.5rem;
 }
 
@@ -38,6 +38,7 @@
 
 .yaml-section {
   background: var(--bg);
+  height: 100%;
 }
 
 .yaml-line {
