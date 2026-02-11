@@ -21,13 +21,10 @@ Use this mode for net-new tables.
 ## Migration
 
 Migration table mode is used to move a table from DynamoDB to a SQL store.
-
 Setting [`migration_step`]({{< vref "config/table/#migration_step" >}}) in a table config puts the table in migration mode.
 
-The difference between transparent mode and the `ddb` migration step is that mlrd returns parsing errors to the client in migration mode.
-
-[Migrating a table]({{< vref "migration/" >}}) is a multi-step process that requires careful planning and execution.
-Read the migration docs carefully and have another engineer double-check everything.
+This is an experimental feautre.
+Talk with us to learn more.
 
 Migration mode is the path to the end goal of mlrd: SQL table mode.
 
