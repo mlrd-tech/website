@@ -1,5 +1,0 @@
-*.tmp
-*.swp
-docs/public/
-resources/_gen/
-.hugo_build.lock

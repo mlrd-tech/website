@@ -1,0 +1,61 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta http-equiv=X-UA-Compatible content="IE=edge"><meta name=viewport content="width=device-width,initial-scale=1"><title>mlrd ~ Differences from DynamoDB</title><meta property="og:title" content="mlrd ~ Differences from DynamoDB"><meta name=description content="How mlrd differs from DynamoDB by design: architecture, consistency, capacity, numbers, TTL, security, and AWS features that don't translate."><meta property="og:description" content="How mlrd differs from DynamoDB by design: architecture, consistency, capacity, numbers, TTL, security, and AWS features that don't translate."><link rel=icon href=/img/mlrd-favicon.svg?v1><link rel=manifest href=/site.webmanifest><meta property="og:url" content="https://mlrd.tech/differences/"><meta property="og:type" content="website"><meta property="og:site_name" content="mlrd.tech"><link rel=canonical href=https://mlrd.tech/differences/><link rel=preconnect href=https://fonts.googleapis.com><link rel=preconnect href=https://fonts.gstatic.com crossorigin><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel=stylesheet><link href=/mlrd-styles-v1.css rel=stylesheet></head><body><div class=term><div class=center><nav id=menu><a href=/compatibility>Compatibility</a>
+<a href=/differences>Differences</a>
+<a href=/migration>Migration</a>
+~
+<a href=https://github.com/mlrd-tech/mlrd style=color:var(--duck-feet)>Source Code</a></nav><a href=/><img id=logo src=/mlrd-logo-v0-160x160.png height=64 alt="mlrd logo v0"></a></div><main class=doc><h1 id=differences-from-dynamodb>Differences from DynamoDB</h1><p>DynamoDB is a proprietary AWS service: a black box.
+mlrd is open-source software that implements the DynamoDB protocol on MySQL, which you run and can see into.
+mlrd aims to work the same as DynamoDB for your application (see <a href=/compatibility>Compatibility</a>), but some things are different by design, and some DynamoDB features don&rsquo;t translate to MySQL.</p><h2 id=architecture>Architecture</h2><p>DynamoDB: every app instance calls one managed service.</p><pre><code>┌────────────┐ ┌────────────┐       ┌────────────┐
+│   app 1    │ │   app 2    │  ...  │   app N    │
+└─────┬──────┘ └─────┬──────┘       └─────┬──────┘
+      └──────────────┼────────────────────┘
+                     │  DynamoDB API
+           ┌─────────▼─────────┐
+           │     DynamoDB      │
+           └───────────────────┘
+</code></pre><p>mlrd: one mlrd runs as a sidecar next to each app instance, and all of them share a sharded MySQL, such as <a href=https://planetscale.com/>PlanetScale</a>.</p><pre><code>┌─ host 1 ───────┐ ┌─ host 2 ───────┐       ┌─ host N ───────┐
+│ ┌─────┐ ┌────┐ │ │ ┌─────┐ ┌────┐ │       │ ┌─────┐ ┌────┐ │
+│ │ app ├▶│mlrd│ │ │ │ app ├▶│mlrd│ │  ...  │ │ app ├▶│mlrd│ │
+│ └─────┘ └─┬──┘ │ │ └─────┘ └─┬──┘ │       │ └─────┘ └─┬──┘ │
+└───────────┼────┘ └───────────┼────┘       └───────────┼────┘
+            └──────────────────┼────────────────────────┘
+                               │  MySQL protocol
+                    ┌──────────▼──────────┐
+                    │ PlanetScale (router)│
+                    └───┬─────┬─────┬─────┘
+                        │     │     │
+                   ┌────▼─┐ ┌─▼────┐ ┌▼─────┐
+                   │MySQL │ │MySQL │ │MySQL │
+                   │shard1│ │shard2│ │shardM│
+                   └──────┘ └──────┘ └──────┘
+</code></pre><p>Each app talks to its local mlrd with the DynamoDB API (no network hop), and mlrd talks to MySQL.
+The app and mlrd scale together, and the shards scale separately.</p><ul><li><strong>You run it.</strong> mlrd is a single Go binary. There&rsquo;s no AWS account, region, ARN, or IAM.</li><li><strong>Stateless, scale out.</strong> mlrd keeps no data. Run one mlrd or many behind a load balancer.</li><li><strong>Sharding.</strong> mlrd was designed from the start to scale out: many mlrd instances in front of a sharded MySQL, such as <a href=https://planetscale.com/>PlanetScale</a>. A single mlrd on a single MySQL instance also works, which is probably enough for most uses.</li><li><strong>Two table modes.</strong> In SQL mode, mlrd stores data in MySQL and needs no AWS access. In DDB mode, mlrd proxies requests to DynamoDB. Migration modes in between are planned.</li></ul><h2 id=your-data-is-in-mysql>Your data is in MySQL</h2><p>Each DynamoDB table is one MySQL (InnoDB) table:</p><table><thead><tr><th>Column</th><th>Holds</th></tr></thead><tbody><tr><td><code>pk</code></td><td>Partition key: <code>VARBINARY</code> for <code>S</code> and <code>B</code>, <code>DECIMAL</code> for <code>N</code></td></tr><tr><td><code>sk</code></td><td>Sort key, if the table has one</td></tr><tr><td><code>item</code></td><td>The whole item as MySQL <code>JSON</code></td></tr><tr><td>Generated columns</td><td>Global secondary index keys, extracted from <code>item</code></td></tr></tbody></table><p>Because it&rsquo;s MySQL, you can read your data with SQL, back it up and replicate it with MySQL tools, and run it wherever MySQL runs.
+Nothing is hidden or locked in.</p><h2 id=tables>Tables</h2><p>DynamoDB tables are created by API.
+In mlrd, tables are usually defined in YAML config files that mlrd reads on startup:</p><pre><code class=language-yaml>ddb:
+  table_name: Albums
+  primary_key:
+    partition_key: &quot;S,Artist&quot;
+    sort_key: &quot;S,Title&quot;
+  indexes:
+    Year:
+      partition_key: &quot;N,Year&quot;
+sql:
+  hostname: &quot;db.local:3306&quot;
+  password: &quot;${MLRD_PASSWORD}&quot;
+</code></pre><p>mlrd creates the MySQL table and indexes if they don&rsquo;t exist.
+CreateTable and DeleteTable are supported, but they&rsquo;re disabled unless a table admin is configured.
+UpdateTable is not supported: edit the config file.</p><h2 id=consistency>Consistency</h2><p>DynamoDB reads are eventually consistent by default, and reads on a global secondary index are <em>always</em> eventually consistent.</p><p>mlrd reads from MySQL, so <strong>every read is strongly consistent</strong>, including Query on a global secondary index.
+<code>ConsistentRead</code> is accepted and ignored.</p><p>Secondary indexes are MySQL indexes, so they&rsquo;re updated in the same transaction as the item.
+There&rsquo;s no index propagation delay.</p><h2 id=capacity-and-cost>Capacity and cost</h2><p>DynamoDB charges for read and write capacity units, storage, and each index.
+mlrd has none of that:</p><ul><li>No provisioned or on-demand capacity, and no capacity units</li><li><code>ConsumedCapacity</code> isn&rsquo;t returned</li><li>No throttling by capacity; throughput is however much your MySQL can handle</li><li>No hot-partition limits per partition key</li><li>Indexes, strongly consistent reads, and larger items cost nothing extra in mlrd; they cost what they cost in MySQL</li></ul><h2 id=numbers>Numbers</h2><p>DynamoDB numbers have up to 38 digits of precision, from 1E-130 to 1E+126.</p><p>mlrd stores numbers in the item as exact strings, but compares them and does arithmetic with MySQL <code>DECIMAL(65,30)</code>: up to 35 integer digits and 30 decimal places.
+Numeric partition and sort keys are stored as <code>DECIMAL(65,30)</code> by default, which can be changed per table.
+Numbers that fit <code>DECIMAL(65,30)</code> behave the same as in DynamoDB; very large or very small numbers don&rsquo;t.</p><h2 id=order-of-items>Order of items</h2><p>Query returns items in sort key order, the same as DynamoDB.</p><p>Scan in DynamoDB returns items in an unspecified (hash) order.
+Scan in mlrd returns items in primary key order.
+Applications shouldn&rsquo;t depend on either.</p><h2 id=limits>Limits</h2><p>mlrd starts with DynamoDB&rsquo;s limits, but they&rsquo;re just defaults.
+Batch sizes, page sizes, key sizes, and request sizes can be changed per mlrd instance or per table.
+There&rsquo;s no 400 KB item size limit: an item is bounded by the request size (16 MB by default).
+See <a href=/compatibility#limits>Compatibility</a> for the full list.</p><h2 id=ttl>TTL</h2><table><thead><tr><th></th><th>DynamoDB</th><th>mlrd</th></tr></thead><tbody><tr><td>Enable</td><td>UpdateTimeToLive</td><td>Table config file</td></tr><tr><td>Deletes expired items</td><td>Usually within a few days</td><td>Every hour by default (configurable, down to 1 second)</td></tr><tr><td>Runs as</td><td>AWS background process</td><td>mlrd background job, coordinated so that many mlrd instances don&rsquo;t delete at the same time</td></tr></tbody></table><h2 id=security>Security</h2><p>DynamoDB authenticates every request with AWS SigV4 and authorizes it with IAM.</p><p>mlrd doesn&rsquo;t use AWS credentials: it accepts any.
+Secure mlrd the way you&rsquo;d secure a database: on a private network, with TLS (supported), and with MySQL users and grants for mlrd&rsquo;s own access to MySQL.
+Encryption at rest is whatever your MySQL provides.</p><h2 id=aws-features-that-dont-translate>AWS features that don&rsquo;t translate</h2><p>Many DynamoDB features are AWS services built around the table.
+mlrd doesn&rsquo;t implement them because MySQL already has an equivalent:</p><table><thead><tr><th>DynamoDB</th><th>With mlrd and MySQL</th></tr></thead><tbody><tr><td>On-demand backups, point-in-time recovery</td><td>MySQL backups and binary logs</td></tr><tr><td>Export to S3, import from S3</td><td>MySQL dump and load tools, or plain SQL</td></tr><tr><td>Global tables</td><td>MySQL replication</td></tr><tr><td>Streams, Kinesis streaming</td><td>MySQL binary log change data capture</td></tr><tr><td>Contributor Insights, CloudWatch metrics</td><td>mlrd OpenTelemetry metrics, MySQL Performance Schema</td></tr><tr><td>Tags, resource policies, IAM</td><td>Not applicable</td></tr><tr><td>Auto scaling, capacity modes</td><td>Not applicable: scale mlrd and MySQL</td></tr><tr><td>Deletion protection</td><td>MySQL grants</td></tr></tbody></table><p>When mlrd is configured with AWS access, requests it doesn&rsquo;t support are forwarded to DynamoDB.
+Otherwise, they return an error.</p><h2 id=extras>Extras</h2><p>mlrd has a few things DynamoDB doesn&rsquo;t:</p><ul><li><strong>Read-only tables.</strong> Make a table read-only at runtime over HTTP (<code>/table/{name}/read-only</code>), for maintenance or migration.</li><li><strong>Status endpoint.</strong> <code>GET /status</code> for health checks.</li><li><strong>Metrics.</strong> Per-table request, latency, and SQL metrics via OpenTelemetry.</li><li><strong>Open source.</strong> Read the code, fix a bug, run it anywhere.</li></ul></main><div class=center><footer class=box><a href=/legal/trademarks>Trademarks</a>
+<a href=/legal/privacy>Privacy Policy</a><div>Copyright 2026 mlrd.tech</div><a href=https://github.com/mlrd-tech>github.com/mlrd-tech</a></footer></div><script src=https://cdn.usefathom.com/script.js data-site=QVXCFKRD defer></script></div></body></html>

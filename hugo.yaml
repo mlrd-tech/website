@@ -1,6 +1,6 @@
 languageCode: en-us
 params:
-  title: mlrd ~ DynamoDB-Compatible API on MySQL
+  title: mlrd ~ DynamoDB-Compatible API on SQL
   summary: ""
 
 markup:
@@ -8,3 +8,5 @@ markup:
     renderer:
       unsafe: true
 
+  highlight:
+    codeFences: false
