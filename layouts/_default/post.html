@@ -1,0 +1,20 @@
+{{ define "main" }}
+<main>
+<h1>{{ .Params.title }}</h1>
+{{ .Content }}
+<div class="blog-meta">
+	<p>
+	<strong>Author</strong>:&nbsp;<span class="author">{{ .Params.author | default site.Params.author }}</span>
+		&middot;
+		<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
+	</p>
+	{{ $ai := .Params.ai | default slice }}
+	<p class="ai-disclosure">
+		<strong>AI Disclosure</strong>:&nbsp;
+		<label><input type="checkbox" disabled{{ if in $ai "write" }} checked{{ end }}> Write</label>
+		<label><input type="checkbox" disabled{{ if in $ai "research" }} checked{{ end }}> Research</label>
+		<label><input type="checkbox" disabled{{ if in $ai "edit" }} checked{{ end }}> Edit</label>
+	</p>
+</div>
+</main>
+{{ end }}

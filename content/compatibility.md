@@ -1,7 +1,6 @@
 ---
 title: "mlrd ~ DynamoDB Compatibility"
 description: "Which DynamoDB requests, parameters, expressions, data types, and limits mlrd supports."
-layout: doc
 ---
 
 # DynamoDB Compatibility

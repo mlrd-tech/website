@@ -25,42 +25,29 @@
   --rule: light-dark(var(--snow-shadow), var(--ebony));
 }
 
-/* -- Base ------------------------------------------------------------------ */
-
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; font-size: 16px; }
-
 body {
+  overflow-x: clip;
   font-family: var(--sans);
   font-size: 1rem;
-  line-height: 1.6;
+  line-height: 1.5;
   background: light-dark(var(--lt-bg), var(--dk-bg));
   color: light-dark(var(--lt-txt), var(--dk-txt));
 }
-
 h1, h2, h3 { font-family: var(--mono); line-height: 1.25; }
 h1 { font-size: 1.75rem; }
 h2 { font-size: 1.3rem; }
 h3 { font-size: 1.05rem; }
-
 a, a:visited { color: light-dark(var(--lt-link), var(--dk-link)); }
-
 code, pre { font-family: var(--mono); font-size: 0.875em; }
 
-/* -- Frame: nav, footer ---------------------------------------------------- */
-
-div.term {
-  max-width: 1024px;
-  margin: 0 auto;
-  padding: 0 1rem;
-}
-
-div.center {
+div#menu {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 2rem;
-  padding: 1rem;
+  justify-content: space-between;
+  max-width: 800px;
+  margin: 0 auto 1rem;
 }
 
 nav#menu {
@@ -88,95 +75,105 @@ footer {
   align-items: center;
   justify-content: center;
   gap: 0.5em 1.5em;
-  margin-top: 3rem;
+  margin-top: 2rem;
   padding-bottom: 1rem;
   font-size: 0.85rem;
 }
 footer > a { text-decoration: none; }
 
-/* -- Home ------------------------------------------------------------------ */
+div.blog-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: left;
+  gap: 0 2rem;
+  margin-top: 2rem;
+  font-size: 0.8rem;
+}
 
 section {
   margin: 0 auto 2rem;
   font-family: var(--mono);
-  font-size: 1.4rem;
+  font-size: 1.2rem;
   line-height: 1.5;
 }
-section.hero { display: flex; gap: 1em; font-weight: bold; }
 .col { flex: 1; }
 
-/* -- Prose: doc and legal pages -------------------------------------------- */
-
-main.doc, div.legal {
-  max-width: 800px;
-  margin: 1.5rem auto 0;
+/* Demo video breaks out of main to the full viewport width */
+section#demo-video {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: 0;
 }
 
-:is(main.doc, div.legal) h1 { margin: 0 0 0.75rem; }
-:is(main.doc, div.legal) h2 { margin: 2.25rem 0 0.5rem; }
-:is(main.doc, div.legal) h3 { margin: 1.5rem 0 0.4rem; }
-:is(main.doc, div.legal) p { margin: 0.75rem 0; }
-:is(main.doc, div.legal) :is(ul, ol) { margin: 0.75rem 0 0.75rem 1.5rem; }
-:is(main.doc, div.legal) li { margin-bottom: 0.3rem; }
+main {
+  max-width: 800px;
+  margin: 0 auto;
+}
+main h1 { margin: 0 0 0.75rem; }
+main h2 { margin: 2.25rem 0 0.5rem; }
+main h3 { margin: 1.5rem 0 0.4rem; }
+main p { margin: 0 0 1rem; text-align: justify; }
+main blockquote p { text-align: left; }
+main :is(ul, ol) { margin: 0.75rem 0 0.75rem 1.5rem; }
+main li { margin-bottom: 0.3rem; }
 
-:is(main.doc, div.legal) pre {
-  margin: 1rem 0;
+main pre {
+  margin: 1rem auto;
   padding: 0.75rem 1rem;
   overflow-x: auto;
-  line-height: 1.45;
+  line-height: 1.2;
   border: 1px solid var(--rule);
   border-radius: 0.25rem;
 }
 
-:is(main.doc, div.legal) blockquote {
+main blockquote {
   margin: 1rem 0;
   padding-left: 1rem;
   border-left: 3px solid var(--smart-blue);
 }
 
-:is(main.doc, div.legal) table {
+main table {
   width: 100%;
   margin: 1rem 0;
   border-collapse: collapse;
   font-size: 0.9rem;
 }
-:is(main.doc, div.legal) :is(th, td) {
+main :is(th, td) {
   padding: 0.35em 0.6em;
   text-align: left;
   vertical-align: top;
   border-bottom: 1px solid var(--rule);
 }
-:is(main.doc, div.legal) th { border-bottom-width: 2px; }
-:is(main.doc, div.legal) th:first-child,
-:is(main.doc, div.legal) td:first-child { padding-left: 0; }
+main th { border-bottom-width: 2px; }
+main th:first-child,
+main td:first-child { padding-left: 0; }
 
 sup { font-size: 0.7em; }
 sup a { text-decoration: none; }
-.footnotes { margin-top: 2rem; font-size: 0.85rem; }
+.footnotes { margin-top: 1rem; font-size: 0.80rem; }
 .footnotes > hr { display: none; }
 
 /* -- Small screens --------------------------------------------------------- */
 
-@media (max-width: 768px) {
+@media (max-width: 799px) {
+  div#menu { margin: 0 0.5rem 1rem }
+  main { margin: 0 0.5rem; }
+  section { margin: 0 0.5rem; }
+}
+
+@media (max-width: 679px) {
   h1 { font-size: 1.5rem; }
   h2 { font-size: 1.2rem; }
-
-  div.term { padding: 0 0.75rem; }
-  div.center { flex-direction: column; gap: 1rem; padding: 0.5rem; }
-
+  div#menu { flex-direction: column; gap: 1rem; padding: 0.5rem; }
   nav#menu {
     width: 100%;
-    max-width: 100%;
+    max-width: fit-content;
     justify-content: center;
     gap: 0.8em;
     padding: 0.75em;
   }
-  nav#menu > a { font-size: 0.9rem; }
-
-  section {
-    margin: 1rem auto 2rem;
-    font-size: 1.15rem;
-  }
-
-  :is(main.doc, div.legal) table { display: block; overflow-x: auto; font-size: 0.85rem; }
+  nav#menu > a { font-size: 0.8rem; }
+  main { font-size: 0.85rem; margin: 0 0.5rem; }
+  main table { display: block; overflow-x: auto; font-size: 0.85rem; }
 }

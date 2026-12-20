@@ -1,7 +1,6 @@
 ---
 title: "mlrd ~ Migrating from DynamoDB"
 description: ""
-layout: doc
 ---
 
 # Migration from DynamoDB

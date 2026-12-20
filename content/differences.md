@@ -1,7 +1,6 @@
 ---
 title: "mlrd ~ Differences from DynamoDB"
 description: "How mlrd differs from DynamoDB by design: architecture, consistency, capacity, numbers, TTL, security, and AWS features that don't translate."
-layout: doc
 ---
 
 # Differences from DynamoDB

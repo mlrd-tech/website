@@ -1,6 +1,5 @@
 ---
 title: "mlrd.tech Privacy Policy"
-layout: legal
 ---
 # `mlrd` Privacy Policy
 

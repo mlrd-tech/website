@@ -1,0 +1,12 @@
+{{ define "main" }}
+<main>
+	<ol>
+	{{ range .Pages }}
+	<li>
+		<strong><a href="{{ .RelPermalink }}">{{ .Title }}</a></strong><br>
+		{{ .Params.summary }}
+	</li>
+	{{ end }}
+	</ol>
+</main>
+{{ end }}

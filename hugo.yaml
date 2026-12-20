@@ -1,6 +1,7 @@
-languageCode: en-us
+locale: en-ca
 params:
   title: mlrd ~ DynamoDB-Compatible API on SQL
+  author: "Daniel Nichter"
   summary: ""
 
 markup:
