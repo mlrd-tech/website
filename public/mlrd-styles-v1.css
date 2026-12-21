@@ -20,8 +20,8 @@
   --lt-link: blue;
   --dk-link: var(--bright-fern);
 
-  --mono: 'JetBrains Mono', 'Courier New', monospace;
-  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --mono: "Courier", monospace;
+  --sans: sans-serif;
   --rule: light-dark(var(--snow-shadow), var(--ebony));
 }
 
@@ -32,33 +32,35 @@ body {
   font-family: var(--sans);
   font-size: 1rem;
   line-height: 1.5;
+  padding: 0 0.5rem;
   background: light-dark(var(--lt-bg), var(--dk-bg));
   color: light-dark(var(--lt-txt), var(--dk-txt));
 }
-h1, h2, h3 { font-family: var(--mono); line-height: 1.25; }
+h1, h2, h3 { line-height: 1.25; }
 h1 { font-size: 1.75rem; }
 h2 { font-size: 1.3rem; }
 h3 { font-size: 1.05rem; }
 a, a:visited { color: light-dark(var(--lt-link), var(--dk-link)); }
-code, pre { font-family: var(--mono); font-size: 0.875em; }
+code, pre { font-family: var(--mono); }
 
-div#menu {
+div#top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 5px;
   max-width: 800px;
   margin: 0 auto 1rem;
 }
-
 nav#menu {
+  font-size: clamp(0.8rem, 1rem, 2vw);
   min-height: 64px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-evenly;
-  gap: 1.2em;
+  gap: clamp(0.75rem, 1rem, 2vw);
   max-width: fit-content;
-  margin: 1rem 0;
+  margin: 1em 0;
   padding: 0.75em 1em;
   border-radius: 1em;
   box-shadow: 0 4px 12px light-dark(rgba(0, 0, 0, 0.40), grey);
@@ -66,7 +68,6 @@ nav#menu {
 }
 nav#menu > a { font-weight: bold; text-decoration: none; }
 nav#menu > a:hover { text-decoration: underline; }
-
 img#logo { display: flex; }
 
 footer {
@@ -91,16 +92,8 @@ div.blog-meta {
   font-size: 0.8rem;
 }
 
-section {
-  margin: 0 auto 2rem;
-  font-family: var(--mono);
-  font-size: 1.2rem;
-  line-height: 1.5;
-}
-.col { flex: 1; }
-
 /* Demo video breaks out of main to the full viewport width */
-section#demo-video {
+div#demo-video {
   width: 100vw;
   margin-left: calc(50% - 50vw);
   margin-right: 0;
@@ -138,6 +131,7 @@ main table {
   margin: 1rem 0;
   border-collapse: collapse;
   font-size: 0.9rem;
+  overflow-x: scroll;
 }
 main :is(th, td) {
   padding: 0.35em 0.6em;
@@ -149,31 +143,12 @@ main th { border-bottom-width: 2px; }
 main th:first-child,
 main td:first-child { padding-left: 0; }
 
-sup { font-size: 0.7em; }
+sup { font-size: 0.8em; }
 sup a { text-decoration: none; }
 .footnotes { margin-top: 1rem; font-size: 0.80rem; }
 .footnotes > hr { display: none; }
 
-/* -- Small screens --------------------------------------------------------- */
-
-@media (max-width: 799px) {
-  div#menu { margin: 0 0.5rem 1rem }
-  main { margin: 0 0.5rem; }
-  section { margin: 0 0.5rem; }
-}
-
-@media (max-width: 679px) {
+@media (max-width: 519px) {
   h1 { font-size: 1.5rem; }
   h2 { font-size: 1.2rem; }
-  div#menu { flex-direction: column; gap: 1rem; padding: 0.5rem; }
-  nav#menu {
-    width: 100%;
-    max-width: fit-content;
-    justify-content: center;
-    gap: 0.8em;
-    padding: 0.75em;
-  }
-  nav#menu > a { font-size: 0.8rem; }
-  main { font-size: 0.85rem; margin: 0 0.5rem; }
-  main table { display: block; overflow-x: auto; font-size: 0.85rem; }
 }

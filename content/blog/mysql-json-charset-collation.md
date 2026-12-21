@@ -2,7 +2,7 @@
 layout: post
 date: "2026-12-20"
 title: "MySQL JSON Value Collation"
-summary: "MySQL JSON_VALUE() and ->> have mismatched character set and collation."
+summary: "MySQL `JSON_VALUE()` and `->>` have mismatched character set and collation."
 ai:
   - research
   - edit
@@ -17,7 +17,7 @@ Then `JSON_VALUE(...) = :value` throws an error:
 
 The problem is `JSON_VALUE()` uses utf8mb4_0900_bin but `:value` uses the connection collation (utf8mb4_bin) and the two can't mix because they have equal coercibility&mdash;neither can take precedence.
 "No problem, just use utf8mb4/utf8mb4_0900_bin everywhere."
-Then using `->>` throws error 1267 again because it uses utf8mb4_bin.
+Then using [`->>`](https://dev.mysql.com/doc/refman/8.4/en/json-search-functions.html#operator_json-inline-path) throws error 1267 again because it uses utf8mb4_bin.
 
 | &nbsp;           | `->>`       | `JSON_VALUE()`   |
 |------------------|-------------|------------------|
@@ -41,13 +41,13 @@ According to Claude:
 > I haven't found an official MySQL statement of the reason, so this is my inference from history. It looks like
 > a historical artifact, not a deliberate difference.
 >
-> - `->>` is shorthand for JSON_UNQUOTE(JSON_EXTRACT(...)). It dates from MySQL 5.7, when the JSON type was
+> - `->>` is shorthand for `JSON_UNQUOTE(JSON_EXTRACT(...))`. It dates from MySQL 5.7, when the JSON type was
 >   introduced. JSON text is always utf8mb4, and the only binary collation for utf8mb4 was utf8mb4_bin. That is
 >   also the collation of the JSON type itself, and JSON string comparison is case-sensitive and binary. So
->   JSON_UNQUOTE returns utf8mb4_bin.
-> - JSON_VALUE() arrived in 8.0.21. By then 8.0 had added the utf8mb4_0900_* collations, including
+>   `JSON_UNQUOTE` returns utf8mb4_bin.
+> - `JSON_VALUE()` arrived in 8.0.21. By then 8.0 had added the utf8mb4_0900_* collations, including
 >   utf8mb4_0900_bin, and made utf8mb4_0900_ai_ci the default. Newer code in 8.0 uses the 0900 family, so
->   JSON_VALUE got utf8mb4_0900_bin.
+>   `JSON_VALUE` got utf8mb4_0900_bin.
 
 I haven't researched this, but based on 20+ years of experience with MySQL that sounds plausible.
 

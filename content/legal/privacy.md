@@ -1,7 +1,7 @@
 ---
 title: "mlrd.tech Privacy Policy"
 ---
-# `mlrd` Privacy Policy
+# mlrd Privacy Policy
 
 *Effective Date: December 12, 2026*
 

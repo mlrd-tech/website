@@ -3,7 +3,7 @@ title: "mlrd.tech Trademarks"
 layout: legal
 ---
 
-# `mlrd` Trademarks
+# mlrd Trademarks
 
 "mlrd" and the mlrd logo are trademarks of 17468296 Canada, Inc. (doing business as mlrd.tech).
 
